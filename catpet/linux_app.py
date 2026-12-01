@@ -34,7 +34,18 @@ def run(scale):
     import cairo
     import gi
     gi.require_version("Gtk", "4.0")
-    gi.require_version("Gtk4LayerShell", "1.0")
+    gi.require_version("Gdk", "4.0")
+    try:
+        gi.require_version("Gtk4LayerShell", "1.0")
+    except ValueError:
+        sys.exit("catpet: missing gtk4-layer-shell GObject bindings.\n"
+                 "  Ubuntu/Debian: sudo apt install gir1.2-gtk4layershell-1.0")
+    try:
+        import gi._gi_cairo  # noqa: F401  (pygobject <-> pycairo bridge)
+    except ImportError:
+        sys.exit("catpet: missing the PyGObject cairo bridge.\n"
+                 "  Ubuntu/Debian: sudo apt install python3-gi-cairo\n"
+                 "  Arch:          sudo pacman -S python-gobject python-cairo")
     from gi.repository import Gdk, Gio, GLib, Gtk
     from gi.repository import Gtk4LayerShell as LayerShell
 
