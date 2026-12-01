@@ -28,7 +28,7 @@ def main():
     if backend == "wayland":
         from .linux_app import run
     else:
-        from .windows_app import run
+        from .tk_app import run
     run(cat, args.scale)
 
 

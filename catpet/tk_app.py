@@ -1,8 +1,9 @@
-"""Windows frontend: a borderless, always-on-top Tk window with colour-key transparency.
+"""Windows + macOS frontend: a borderless, always-on-top Tk window that moves with the cat.
 
-Pixels painted in the key colour are invisible *and* click-through, so only the
-cat itself catches the mouse. Also works on X11 Linux/macOS-ish setups, but it's
-built and tested for Windows.
+Windows: colour-key transparency. Pixels in the key colour are invisible *and*
+         click-through, so only the cat catches the mouse.
+macOS:   a real transparent window ("systemTransparent"); fully transparent
+         pixels let clicks through.
 """
 import sys
 import time
@@ -13,8 +14,42 @@ from PIL import Image, ImageTk
 from . import sprites
 from .brain import Pet
 
+MAC = sys.platform == "darwin"
 KEY = (255, 0, 254)
 KEY_HEX = "#ff00fe"
+BG = "systemTransparent" if MAC else KEY_HEX
+
+
+def _mac_work_area():
+    """NSScreen.mainScreen.visibleFrame (excludes menu bar + Dock), top-left origin."""
+    import ctypes
+    import ctypes.util
+    import platform
+
+    objc = ctypes.cdll.LoadLibrary(ctypes.util.find_library("objc"))
+    ctypes.cdll.LoadLibrary(ctypes.util.find_library("AppKit"))
+    objc.objc_getClass.restype = ctypes.c_void_p
+    objc.objc_getClass.argtypes = [ctypes.c_char_p]
+    objc.sel_registerName.restype = ctypes.c_void_p
+    objc.sel_registerName.argtypes = [ctypes.c_char_p]
+
+    class NSRect(ctypes.Structure):
+        _fields_ = [("x", ctypes.c_double), ("y", ctypes.c_double),
+                    ("w", ctypes.c_double), ("h", ctypes.c_double)]
+
+    send_id = ctypes.CFUNCTYPE(ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p)(
+        ctypes.cast(objc.objc_msgSend, ctypes.c_void_p).value)
+    # big structs come back via objc_msgSend_stret on Intel, plain objc_msgSend on Apple Silicon
+    fn = objc.objc_msgSend if platform.machine() == "arm64" else objc.objc_msgSend_stret
+    send_rect = ctypes.CFUNCTYPE(NSRect, ctypes.c_void_p, ctypes.c_void_p)(
+        ctypes.cast(fn, ctypes.c_void_p).value)
+
+    screen = send_id(objc.objc_getClass(b"NSScreen"), objc.sel_registerName(b"mainScreen"))
+    full = send_rect(screen, objc.sel_registerName(b"frame"))
+    vis = send_rect(screen, objc.sel_registerName(b"visibleFrame"))
+    if vis.w <= 0 or vis.h <= 0:
+        raise ValueError("empty visibleFrame")
+    return (round(vis.x - full.x), round(full.h - (vis.y + vis.h)), round(vis.w), round(vis.h))
 
 
 def work_area(root):
@@ -25,17 +60,26 @@ def work_area(root):
         rect = wintypes.RECT()
         ctypes.windll.user32.SystemParametersInfoW(0x0030, 0, ctypes.byref(rect), 0)  # SPI_GETWORKAREA
         return rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top
+    if MAC:
+        try:
+            return _mac_work_area()
+        except Exception:
+            # fallback: assume a bottom Dock of ~80pt and a 25pt menu bar
+            return 0, 25, root.winfo_screenwidth(), root.winfo_screenheight() - 105
     return 0, 0, root.winfo_screenwidth(), root.winfo_screenheight()
 
 
 def run(cat_id, scale):
-    frames = sprites.load(cat_id, scale, hard_alpha=True)
+    hard = not MAC          # colour-key needs 0/255 alpha; macOS blends real alpha
+    frames = sprites.load(cat_id, scale, hard_alpha=hard)
 
     root = tk.Tk()
     root.title("Cat Pet")
     root.overrideredirect(True)          # no border, no taskbar button
     root.attributes("-topmost", True)
-    root.config(bg=KEY_HEX)
+    if MAC:
+        root.attributes("-transparent", True)
+    root.config(bg=BG)
     if sys.platform == "win32":
         root.attributes("-transparentcolor", KEY_HEX)
 
@@ -45,7 +89,7 @@ def run(cat_id, scale):
                 max(f.image.height for a in fr.values() for f in a))
 
     cw, ch = window_size(frames)
-    canvas = tk.Canvas(root, width=cw, height=ch, bg=KEY_HEX, highlightthickness=0, bd=0)
+    canvas = tk.Canvas(root, width=cw, height=ch, bg=BG, highlightthickness=0, bd=0)
     canvas.pack()
 
     photos = {}
@@ -53,9 +97,13 @@ def run(cat_id, scale):
     def photo(img):
         p = photos.get(id(img))
         if p is None:
-            bg = Image.new("RGB", img.size, KEY)
-            bg.paste(img, mask=img.split()[3])
-            p = photos[id(img)] = ImageTk.PhotoImage(bg)
+            if MAC:
+                p = ImageTk.PhotoImage(img)
+            else:
+                bg = Image.new("RGB", img.size, KEY)
+                bg.paste(img, mask=img.split()[3])
+                p = ImageTk.PhotoImage(bg)
+            photos[id(img)] = p
         return p
 
     ax, ay, aw, ah = work_area(root)
@@ -126,7 +174,7 @@ def run(cat_id, scale):
         def switch_cat():
             nonlocal frames, cw, ch
             cid = chosen.get()
-            frames = sprites.load(cid, scale, hard_alpha=True)
+            frames = sprites.load(cid, scale, hard_alpha=hard)
             photos.clear()
             state["img"] = None
             cw, ch = window_size(frames)
@@ -156,6 +204,8 @@ def run(cat_id, scale):
     canvas.bind("<B1-Motion>", on_motion)
     canvas.bind("<ButtonRelease-1>", on_release)
     canvas.bind("<Button-3>", on_menu)
+    if MAC:                              # Tk 8.6 on macOS reports right-click as button 2
+        canvas.bind("<Button-2>", on_menu)
 
     tick()
     root.mainloop()

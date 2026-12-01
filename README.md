@@ -41,7 +41,46 @@ pythonw start_catpet.pyw
 ```
 
 To build the .exe yourself: `packaging\build_windows.bat` (output: `dist\CatPet.exe`).
-New releases are built automatically by GitHub Actions whenever a `v*` tag is pushed.
+New releases (Windows + Mac) are built automatically by GitHub Actions whenever a `v*` tag is pushed.
+</details>
+
+## macOS: download & run
+
+### ⬇️ [Download CatPet for Mac](https://github.com/Eldax23/cat-pet/releases/latest/download/CatPet-macOS.zip)
+
+For Apple Silicon Macs (M1 or newer). On an Intel Mac, use the "from source"
+steps below.
+
+1. Download the zip and double-click it to unzip. You get **CatPet.app**.
+2. Drag **CatPet.app** into your **Applications** folder.
+3. Double-click it. The first time, macOS will say it *"can't be opened"* or
+   *"can't verify the developer"*, because the app isn't notarized by Apple (that needs a paid
+   developer account). To allow it:
+   - Open **System Settings → Privacy & Security**, scroll down, and click
+     **Open Anyway** next to the CatPet message. Then confirm with **Open**.
+   - *Or*, in Terminal: `xattr -dr com.apple.quarantine /Applications/CatPet.app`
+4. Sokar drops onto the bottom of your screen, just above the Dock.
+
+There's no Dock icon. To **quit**, right-click (or Control-click) Sokar and choose **Quit**.
+
+**Start Sokar at login:** System Settings → General → **Login Items** → click **+**
+under "Open at Login" and choose CatPet.
+
+<details>
+<summary>Run from source (Intel Macs, or if you'd rather not run an unsigned app)</summary>
+
+1. Install Python 3.10+ from [python.org](https://www.python.org/downloads/macos/).
+   It includes Tk, which the app uses. Homebrew's Python needs `brew install python-tk` too.
+2. Download this repo (green **Code** button → **Download ZIP**) and unzip it.
+3. In Terminal:
+
+```sh
+cd ~/Downloads/cat-pet-main
+python3 -m pip install -r requirements.txt
+python3 -m catpet
+```
+
+To build the .app yourself: `bash packaging/build_macos.sh` (output: `dist/CatPet.app`).
 </details>
 
 ## Linux (Wayland)
@@ -101,6 +140,6 @@ slice_sheet.py                cuts a sheet into frames
 catpet/brain.py               behaviour / state machine (shared by both platforms)
 catpet/sprites.py             finds cats, loads frames, remembers your choice
 catpet/linux_app.py           Wayland frontend (GTK4 layer-shell overlay)
-catpet/windows_app.py         Windows frontend (Tkinter, colour-key transparency)
-packaging/                    Windows build script + icon
+catpet/tk_app.py              Windows + macOS frontend (Tkinter transparent window)
+packaging/                    Windows + macOS build scripts, icon
 ```
