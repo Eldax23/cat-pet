@@ -1,0 +1,113 @@
+{
+  "animations": {
+    "idle": {
+      "frames": [
+        "idle_0.png",
+        "idle_1.png",
+        "idle_2.png",
+        "idle_3.png",
+        "idle_4.png",
+        "idle_5.png"
+      ],
+      "fps": 4,
+      "loop": true,
+      "width": 123,
+      "height": 188
+    },
+    "sit": {
+      "frames": [
+        "sit_0.png",
+        "sit_1.png",
+        "sit_2.png",
+        "sit_3.png",
+        "sit_4.png",
+        "sit_5.png"
+      ],
+      "fps": 3,
+      "loop": true,
+      "width": 110,
+      "height": 182
+    },
+    "walk": {
+      "frames": [
+        "walk_0.png",
+        "walk_1.png",
+        "walk_2.png",
+        "walk_3.png",
+        "walk_4.png",
+        "walk_5.png"
+      ],
+      "fps": 8,
+      "loop": true,
+      "width": 151,
+      "height": 132
+    },
+    "run": {
+      "frames": [
+        "run_0.png",
+        "run_1.png",
+        "run_2.png",
+        "run_3.png",
+        "run_4.png",
+        "run_5.png",
+        "run_6.png"
+      ],
+      "fps": 12,
+      "loop": true,
+      "width": 127,
+      "height": 124
+    },
+    "sleep": {
+      "frames": [
+        "sleep_0.png",
+        "sleep_1.png",
+        "sleep_2.png",
+        "sleep_3.png",
+        "sleep_4.png"
+      ],
+      "fps": 2,
+      "loop": true,
+      "width": 163,
+      "height": 156
+    },
+    "jump": {
+      "frames": [
+        "jump_0.png",
+        "jump_1.png",
+        "jump_2.png",
+        "jump_3.png",
+        "jump_4.png"
+      ],
+      "fps": 8,
+      "loop": false,
+      "width": 190,
+      "height": 198
+    },
+    "play": {
+      "frames": [
+        "play_0.png",
+        "play_1.png",
+        "play_2.png",
+        "play_3.png",
+        "play_4.png"
+      ],
+      "fps": 6,
+      "loop": true,
+      "width": 219,
+      "height": 171
+    },
+    "stretch": {
+      "frames": [
+        "stretch_0.png",
+        "stretch_1.png",
+        "stretch_2.png",
+        "stretch_3.png",
+        "stretch_4.png"
+      ],
+      "fps": 4,
+      "loop": false,
+      "width": 153,
+      "height": 216
+    }
+  }
+}
