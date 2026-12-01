@@ -16,23 +16,33 @@ she wakes up), runs, and jumps. You can pick her up and throw her.
 
 Clicks anywhere else go straight through to your windows.
 
-## Windows
+## Windows: download & run
 
-**Easiest:** download `CatPet.exe` from the latest
-[GitHub Actions run](../../actions/workflows/build-windows.yml) (artifact
-`CatPet-windows`) or from a tagged release, then double-click it.
+### ⬇️ [Download CatPet.exe](https://github.com/Eldax23/cat-pet/releases/latest/download/CatPet.exe)
 
-**From source:** install Python 3.10+ from python.org (Tkinter is included), then:
+Nothing to install: download it and double-click it. She'll drop onto the bottom of your screen.
+
+> **"Windows protected your PC"?** The app isn't code-signed (that costs money),
+> so SmartScreen warns about it the first time. Click **More info → Run anyway**.
+
+**Start her with Windows:** press <kbd>Win</kbd>+<kbd>R</kbd>, type `shell:startup`,
+press Enter, and put `CatPet.exe` (or a shortcut to it) in the folder that opens.
+
+**Quit:** right-click the cat and choose **Quit**.
+
+<details>
+<summary>Run or build from source (developers)</summary>
+
+Install Python 3.10+ from python.org, then:
 
 ```bat
 pip install -r requirements.txt
 pythonw start_catpet.pyw
 ```
 
-**Build the .exe yourself:** run `packaging\build_windows.bat`. The output is `dist\CatPet.exe`.
-
-To start her with Windows, press <kbd>Win</kbd>+<kbd>R</kbd>, type `shell:startup`,
-and put a shortcut to `CatPet.exe` in that folder.
+To build the .exe yourself: `packaging\build_windows.bat` (output: `dist\CatPet.exe`).
+New releases are built automatically by GitHub Actions whenever a `v*` tag is pushed.
+</details>
 
 ## Linux (Wayland)
 
