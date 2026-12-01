@@ -1,8 +1,8 @@
 # Cat Pet 🐾
 
-Sokar, a little white pixel-art cat who lives on your desktop. She wanders along the
+Sokar, a little white pixel-art cat who lives on your desktop. He wanders along the
 bottom of the screen, sits, plays with a ball of yarn, naps (and stretches when
-she wakes up), runs, and jumps. You can pick her up and throw her.
+he wakes up), runs, and jumps. You can pick him up and throw him.
 
 <p align="center"><img src="packaging/icon.png" width="128" alt="the cat"></p>
 
@@ -10,8 +10,8 @@ she wakes up), runs, and jumps. You can pick her up and throw her.
 
 | Action | What happens |
 |---|---|
-| **Left-click** the cat | She reacts (jumps, plays or sits). If she's asleep she wakes up, and sometimes turns her back on you. |
-| **Drag** the cat | Pick her up. Let go mid-swing to throw her. |
+| **Left-click** the cat | The cat reacts (jumps, plays or sits). If it's asleep it wakes up, and sometimes turns its back on you. |
+| **Drag** the cat | Pick the cat up. Let go mid-swing to throw it. |
 | **Right-click** the cat | Menu: **Cat** (switch cats, when you have more than one) / Walk / Run / Sit / Play / Jump / Stretch / Sleep / Quit |
 
 Clicks anywhere else go straight through to your windows.
@@ -20,12 +20,12 @@ Clicks anywhere else go straight through to your windows.
 
 ### ⬇️ [Download CatPet.exe](https://github.com/Eldax23/cat-pet/releases/latest/download/CatPet.exe)
 
-Nothing to install: download it and double-click it. She'll drop onto the bottom of your screen.
+Nothing to install: download it and double-click it. Sokar will drop onto the bottom of your screen.
 
 > **"Windows protected your PC"?** The app isn't code-signed (that costs money),
 > so SmartScreen warns about it the first time. Click **More info → Run anyway**.
 
-**Start her with Windows:** press <kbd>Win</kbd>+<kbd>R</kbd>, type `shell:startup`,
+**Start Sokar with Windows:** press <kbd>Win</kbd>+<kbd>R</kbd>, type `shell:startup`,
 press Enter, and put `CatPet.exe` (or a shortcut to it) in the folder that opens.
 
 **Quit:** right-click the cat and choose **Quit**.
