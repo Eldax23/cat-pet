@@ -58,6 +58,14 @@ class Pet:
         if name in ("walk", "run"):
             self.facing = 1 if self.target >= self.x else -1
 
+    def swap(self, frames):
+        """Switch to another cat: the new one drops in where the old one was."""
+        self.frames = frames
+        self.vx = self.vy = 0.0
+        self.y = -10.0
+        self.set_state("fall")
+        self._clamp()
+
     def frame(self):
         return self.frames[self.anim][self.seq[self.si]]
 

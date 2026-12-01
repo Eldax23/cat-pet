@@ -1,6 +1,6 @@
 # Cat Pet 🐾
 
-A little white pixel-art cat that lives on your desktop. She wanders along the
+Sokar, a little white pixel-art cat who lives on your desktop. She wanders along the
 bottom of the screen, sits, plays with a ball of yarn, naps (and stretches when
 she wakes up), runs, and jumps. You can pick her up and throw her.
 
@@ -12,7 +12,7 @@ she wakes up), runs, and jumps. You can pick her up and throw her.
 |---|---|
 | **Left-click** the cat | She reacts (jumps, plays or sits). If she's asleep she wakes up, and sometimes turns her back on you. |
 | **Drag** the cat | Pick her up. Let go mid-swing to throw her. |
-| **Right-click** the cat | Menu: Walk / Run / Sit / Play / Jump / Stretch / Sleep / Quit |
+| **Right-click** the cat | Menu: **Cat** (switch cats, when you have more than one) / Walk / Run / Sit / Play / Jump / Stretch / Sleep / Quit |
 
 Clicks anywhere else go straight through to your windows.
 
@@ -70,19 +70,37 @@ On X11 you can try `python3 -m catpet --backend tk` (needs `python3-tk`).
 ## Options
 
 ```
+python3 -m catpet --list          # show available cats
+python3 -m catpet --cat sokar     # pick a cat (it's remembered for next time)
 python3 -m catpet --scale 0.5     # smaller cat (default 0.7)
 python3 -m catpet --scale 1.0     # bigger cat
 ```
 
+## Adding another cat
+
+Only one cat is on screen at a time; you switch between them from the
+right-click **Cat** menu, and the app remembers your choice.
+
+1. Make a sprite sheet laid out like `cats/sokar/sheet_source.png`: eight
+   labelled rows of frames (idle, sit, walk, run, sleep, jump, play, stretch),
+   cats with dark outlines on a plain background, walking/running cats facing right.
+2. Create `cats/<id>/` (e.g. `cats/mochi/`), put the sheet in it as `sheet_source.png`,
+   and copy `cats/sokar/cat.json` next to it. Change `"name"`, and if your
+   layout differs, the `sections` boxes (`[x0, y0, x1, y1]` around each row of
+   frames) and the `labels` boxes (title text to ignore).
+3. Run `python3 slice_sheet.py mochi`. The frames land in `cats/mochi/frames/`.
+   Check them, then commit. The next Windows build bundles the new cat automatically.
+
 ## Project layout
 
 ```
-catpet/brain.py        behaviour / state machine (shared by both platforms)
-catpet/sprites.py      loads + scales the frames in assets/
-catpet/linux_app.py    Wayland frontend (GTK4 layer-shell overlay)
-catpet/windows_app.py  Windows frontend (Tkinter, colour-key transparency)
-assets/                transparent animation frames + sprites.json
-src/sheet_source.png   the original illustrated sprite sheet
-slice_sheet.py         cuts src/sheet_source.png into assets/ (re-run after editing the sheet)
-packaging/             Windows build script + icon
+cats/<id>/cat.json            name + where each animation is on the sheet
+cats/<id>/sheet_source.png    the illustrated sprite sheet
+cats/<id>/frames/             transparent frames cut by slice_sheet.py
+slice_sheet.py                cuts a sheet into frames
+catpet/brain.py               behaviour / state machine (shared by both platforms)
+catpet/sprites.py             finds cats, loads frames, remembers your choice
+catpet/linux_app.py           Wayland frontend (GTK4 layer-shell overlay)
+catpet/windows_app.py         Windows frontend (Tkinter, colour-key transparency)
+packaging/                    Windows build script + icon
 ```

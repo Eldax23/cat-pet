@@ -9,8 +9,6 @@
         "idle_4.png",
         "idle_5.png"
       ],
-      "fps": 4,
-      "loop": true,
       "width": 123,
       "height": 188
     },
@@ -23,8 +21,6 @@
         "sit_4.png",
         "sit_5.png"
       ],
-      "fps": 3,
-      "loop": true,
       "width": 110,
       "height": 182
     },
@@ -37,8 +33,6 @@
         "walk_4.png",
         "walk_5.png"
       ],
-      "fps": 8,
-      "loop": true,
       "width": 151,
       "height": 132
     },
@@ -52,8 +46,6 @@
         "run_5.png",
         "run_6.png"
       ],
-      "fps": 12,
-      "loop": true,
       "width": 127,
       "height": 124
     },
@@ -65,8 +57,6 @@
         "sleep_3.png",
         "sleep_4.png"
       ],
-      "fps": 2,
-      "loop": true,
       "width": 163,
       "height": 156
     },
@@ -78,8 +68,6 @@
         "jump_3.png",
         "jump_4.png"
       ],
-      "fps": 8,
-      "loop": false,
       "width": 190,
       "height": 198
     },
@@ -91,8 +79,6 @@
         "play_3.png",
         "play_4.png"
       ],
-      "fps": 6,
-      "loop": true,
       "width": 219,
       "height": 171
     },
@@ -104,8 +90,6 @@
         "stretch_3.png",
         "stretch_4.png"
       ],
-      "fps": 4,
-      "loop": false,
       "width": 153,
       "height": 216
     }

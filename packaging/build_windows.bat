@@ -4,7 +4,7 @@ python -m pip install --upgrade pip pillow pyinstaller || exit /b 1
 python -m PyInstaller --noconfirm --clean --onefile --windowed ^
   --name CatPet ^
   --icon packaging\icon.ico ^
-  --add-data "assets;assets" ^
+  --add-data "cats;cats" ^
   start_catpet.pyw || exit /b 1
 echo.
 echo Built dist\CatPet.exe

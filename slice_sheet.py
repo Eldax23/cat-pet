@@ -1,46 +1,47 @@
-"""Cut the illustrated sprite sheet into clean, transparent, uniformly-sized frames.
+"""Cut a cat's illustrated sprite sheet into clean, transparent frames.
 
-Input : src/sheet_source.png   (frames on a grey gradient, with section labels)
-Output: assets/<anim>_<n>.png  +  assets/sprites.json
+Usage:  python3 slice_sheet.py            # every cat in cats/
+        python3 slice_sheet.py white      # just cats/white
+
+Input : cats/<id>/cat.json + the sheet image it names
+        (frames on a plain/gradient background, dark outlines, optional section labels)
+Output: cats/<id>/frames/<anim>_<n>.png + cats/<id>/frames/sprites.json
+
+cat.json:
+  sections  animation -> [x0, y0, x1, y1] box on the sheet (one row of frames each)
+  labels    boxes of title text to ignore
+  slice     optional thresholds: bg_min/bg_max (background luminance range),
+            outline (luminance below = ink), gap (px of outline gaps to close)
+Required animations: idle sit walk run sleep jump play stretch
 """
 import json, os, sys
 from collections import deque
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(HERE, "src", "sheet_source.png")
-OUT = os.path.join(HERE, "assets")
+CATS = os.path.join(HERE, "cats")
+REQUIRED = ["idle", "sit", "walk", "run", "sleep", "jump", "play", "stretch"]
 
-# section name -> (x0, y0, x1, y1) in the 1536x1024 source
-SECTIONS = {
-    "idle":    (0, 60, 870, 265),
-    "sit":     (870, 60, 1536, 265),
-    "walk":    (0, 325, 775, 490),
-    "run":     (775, 325, 1536, 490),
-    "sleep":   (0, 552, 775, 730),
-    "jump":    (775, 505, 1536, 730),
-    "play":    (0, 790, 900, 1024),
-    "stretch": (900, 745, 1536, 1024),
-}
-# section title pills to ignore (x0, y0, x1, y1)
-LABELS = [(15, 10, 250, 62), (880, 10, 1040, 62), (15, 275, 182, 328), (783, 277, 946, 328),
-          (15, 503, 212, 556), (783, 503, 956, 556), (15, 740, 325, 793), (905, 743, 1100, 795)]
-FPS = {"idle": 4, "sit": 3, "walk": 8, "run": 12, "sleep": 2, "jump": 8, "play": 6, "stretch": 4}
-LOOP = {"jump": False, "stretch": False}
+im = px = lum = None
+LO, HI, OUTLINE, GAP = 85, 214, 110, 2
+LABELS = []
 
-im = Image.open(SRC).convert("RGBA")
-W, H = im.size
-px = im.load()
-lum = [[0] * W for _ in range(H)]
-for y in range(H):
-    row = lum[y]
-    for x in range(W):
-        r, g, b, _ = px[x, y]
-        row[x] = (r * 299 + g * 587 + b * 114) // 1000
 
-LO, HI = 85, 214
-OUTLINE = 110   # luminance below this = ink outline
-GAP = 2         # px used to close gaps in the outline
+def load_sheet(path, cfg):
+    global im, px, lum, LO, HI, OUTLINE, GAP, LABELS
+    im = Image.open(path).convert("RGBA")
+    W, H = im.size
+    px = im.load()
+    lum = [[0] * W for _ in range(H)]
+    for y in range(H):
+        row = lum[y]
+        for x in range(W):
+            r, g, b, _ = px[x, y]
+            row[x] = (r * 299 + g * 587 + b * 114) // 1000
+    sl = cfg.get("slice", {})
+    LO, HI = sl.get("bg_min", 85), sl.get("bg_max", 214)
+    OUTLINE, GAP = sl.get("outline", 110), sl.get("gap", 2)
+    LABELS = [tuple(b) for b in cfg.get("labels", [])]
 
 
 def is_bg(x, y):
@@ -129,13 +130,22 @@ def segment(x0, y0, x1, y1):
     return comps
 
 
-def main():
+def slice_cat(cat_id):
+    cat_dir = os.path.join(CATS, cat_id)
+    with open(os.path.join(cat_dir, "cat.json")) as f:
+        cfg = json.load(f)
+    missing = [a for a in REQUIRED if a not in cfg["sections"]]
+    if missing:
+        sys.exit(f"{cat_id}: cat.json is missing sections for {missing}")
+    load_sheet(os.path.join(cat_dir, cfg.get("sheet", "sheet_source.png")), cfg)
+    OUT = os.path.join(cat_dir, "frames")
+    print(f"== {cat_id} ({cfg.get('name', cat_id)})")
     os.makedirs(OUT, exist_ok=True)
     for f in os.listdir(OUT):
         if f.endswith(".png"):
             os.remove(os.path.join(OUT, f))
     meta = {"animations": {}}
-    for name, (x0, y0, x1, y1) in SECTIONS.items():
+    for name, (x0, y0, x1, y1) in cfg["sections"].items():
         w = x1 - x0
         comps = segment(x0, y0, x1, y1)
         def in_label(c):
@@ -179,11 +189,16 @@ def main():
             fn = f"{name}_{n}.png"
             cell.save(os.path.join(OUT, fn))
             names.append(fn)
-        meta["animations"][name] = {"frames": names, "fps": FPS[name], "loop": LOOP.get(name, True),
-                                    "width": fw, "height": fh}
+        meta["animations"][name] = {"frames": names, "width": fw, "height": fh}
         print(f"{name:8s} {len(names)} frames  cell {fw}x{fh}  props {len(small)}")
     with open(os.path.join(OUT, "sprites.json"), "w") as f:
         json.dump(meta, f, indent=2)
+
+
+def main():
+    ids = sys.argv[1:] or sorted(d for d in os.listdir(CATS) if os.path.isfile(os.path.join(CATS, d, "cat.json")))
+    for cat_id in ids:
+        slice_cat(cat_id)
 
 
 if __name__ == "__main__":

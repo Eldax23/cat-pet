@@ -28,8 +28,8 @@ def work_area(root):
     return 0, 0, root.winfo_screenwidth(), root.winfo_screenheight()
 
 
-def run(scale):
-    frames = sprites.load(scale, hard_alpha=True)
+def run(cat_id, scale):
+    frames = sprites.load(cat_id, scale, hard_alpha=True)
 
     root = tk.Tk()
     root.title("Cat Pet")
@@ -40,8 +40,11 @@ def run(scale):
         root.attributes("-transparentcolor", KEY_HEX)
 
     # one fixed-size window big enough for every frame; the cat is drawn bottom-centre
-    cw = max(fr.image.width for a in frames.values() for fr in a)
-    ch = max(fr.image.height for a in frames.values() for fr in a)
+    def window_size(fr):
+        return (max(f.image.width for a in fr.values() for f in a),
+                max(f.image.height for a in fr.values() for f in a))
+
+    cw, ch = window_size(frames)
     canvas = tk.Canvas(root, width=cw, height=ch, bg=KEY_HEX, highlightthickness=0, bd=0)
     canvas.pack()
 
@@ -62,7 +65,7 @@ def run(scale):
              "press": None, "dragging": False, "topmost_t": 0.0}
 
     def tick():
-        nonlocal ax, ay, aw, ah
+        nonlocal ax, ay, aw, ah, cw, ch
         now = time.monotonic()
         dt, state["last"] = now - state["last"], now
         state["topmost_t"] += dt
@@ -115,6 +118,28 @@ def run(scale):
         state["dragging"] = False
 
     menu = tk.Menu(root, tearoff=0)
+
+    cats = sprites.list_cats()
+    if len(cats) > 1:
+        chosen = tk.StringVar(value=cat_id)
+
+        def switch_cat():
+            nonlocal frames, cw, ch
+            cid = chosen.get()
+            frames = sprites.load(cid, scale, hard_alpha=True)
+            photos.clear()
+            state["img"] = None
+            cw, ch = window_size(frames)
+            canvas.config(width=cw, height=ch)
+            canvas.coords(item, cw // 2, ch)
+            pet.swap(frames)
+            sprites.save_settings(cat=cid)
+
+        cat_menu = tk.Menu(menu, tearoff=0)
+        for cid, name in cats:
+            cat_menu.add_radiobutton(label=name, value=cid, variable=chosen, command=switch_cat)
+        menu.add_cascade(label="Cat", menu=cat_menu)
+        menu.add_separator()
     for label, name in (("Walk", "walk"), ("Run", "run"), ("Sit", "sit"), ("Play", "play"),
                         ("Jump", "jump"), ("Stretch", "stretch"), ("Sleep", "sleep")):
         menu.add_command(label=label, command=lambda n=name: pet.command(n))

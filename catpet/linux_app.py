@@ -28,7 +28,7 @@ def _ensure_layer_shell_preloaded():
     os.execve(sys.executable, [sys.executable] + sys.orig_argv[1:], env)
 
 
-def run(scale):
+def run(cat_id, scale):
     _ensure_layer_shell_preloaded()
 
     import cairo
@@ -54,12 +54,9 @@ def run(scale):
 
     if not LayerShell.is_supported():
         sys.exit("catpet: this compositor does not support the layer-shell protocol "
-                 "(GNOME doesn't). Try running under XWayland is not possible either; "
-                 "use a wlroots compositor or KDE.")
+                 "(GNOME doesn't). Use niri, Sway, Hyprland, river, KDE Plasma...")
 
-    frames = sprites.load(scale)
-
-    # Pre-build cairo surfaces for every frame (normal + mirrored), keyed by image id.
+    # cairo surfaces for the current cat's frames, keyed by image id (cleared on cat swap)
     surfaces = {}
 
     def to_surface(img):
@@ -68,10 +65,13 @@ def run(scale):
         assert stride == img.width * 4
         return cairo.ImageSurface.create_for_data(data, cairo.FORMAT_ARGB32, img.width, img.height, stride)
 
-    for anim in frames.values():
-        for fr in anim:
-            surfaces[id(fr.image)] = to_surface(fr.image)
-            surfaces[id(fr.flipped)] = to_surface(fr.flipped)
+    def surface_for(img):
+        s = surfaces.get(id(img))
+        if s is None:
+            s = surfaces[id(img)] = to_surface(img)
+        return s
+
+    state = {"cat": cat_id, "frames": sprites.load(cat_id, scale)}
 
     class CatApp(Gtk.Application):
         def __init__(self):
@@ -121,6 +121,16 @@ def run(scale):
         # ---------------------------------------------------------- menu
         def build_menu(self):
             menu = Gio.Menu()
+            cats = sprites.list_cats()
+            if len(cats) > 1:
+                cat_act = Gio.SimpleAction.new_stateful(
+                    "cat", GLib.VariantType.new("s"), GLib.Variant.new_string(state["cat"]))
+                cat_act.connect("change-state", self.on_cat_change)
+                self.add_action(cat_act)
+                cat_menu = Gio.Menu()
+                for cid, name in cats:
+                    cat_menu.append(name, f"app.cat::{cid}")
+                menu.append_submenu("Cat", cat_menu)
             acts = Gio.Menu()
             for label, name in (("Walk", "walk"), ("Run", "run"), ("Sit", "sit"), ("Play", "play"),
                                 ("Jump", "jump"), ("Stretch", "stretch"), ("Sleep", "sleep")):
@@ -138,6 +148,18 @@ def run(scale):
             self.popover = Gtk.PopoverMenu.new_from_model(menu)
             self.popover.set_parent(self.area)
             self.popover.set_has_arrow(False)
+
+        def on_cat_change(self, action, value):
+            cid = value.get_string()
+            if cid == state["cat"]:
+                return
+            action.set_state(value)
+            state["frames"] = sprites.load(cid, scale)
+            state["cat"] = cid
+            if self.pet:
+                self.pet.swap(state["frames"])
+            surfaces.clear()
+            sprites.save_settings(cat=cid)
 
         def on_menu(self, gesture, n, x, y):
             if not self.pet or not self.pet.hit(x, y):
@@ -180,7 +202,7 @@ def run(scale):
             w, h = self.area.get_width(), self.area.get_height()
             if w > 0 and h > 0:
                 if self.pet is None:
-                    self.pet = Pet(frames, w, h, scale)
+                    self.pet = Pet(state["frames"], w, h, scale)
                 self.pet.resize(w, h)
                 now = time.monotonic()
                 self.pet.update(now - self.last)
@@ -205,7 +227,7 @@ def run(scale):
             if not self.pet:
                 return
             img, left, top, _flipped, _f = self.pet.draw_info()
-            cr.set_source_surface(surfaces[id(img)], left, top)
+            cr.set_source_surface(surface_for(img), left, top)
             cr.paint()
 
     app = CatApp()
