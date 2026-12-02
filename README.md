@@ -1,10 +1,26 @@
 # Cat Pet 🐾
 
-Sokar, a little white pixel-art cat who lives on your desktop. He wanders along the
-bottom of the screen, sits, plays with a ball of yarn, naps (and stretches when
-he wakes up), runs, and jumps. You can pick him up and throw him.
+A little pixel-art cat who lives on your desktop. It wanders along the bottom of
+the screen, sits, plays, naps (and stretches when it wakes up), runs, and jumps.
+You can pick it up and throw it.
 
-<p align="center"><img src="packaging/icon.png" width="128" alt="the cat"></p>
+## Meet the cats
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/sokar.png" height="140" alt="Sokar"><br><b>Sokar</b></td>
+    <td align="center" width="50%"><img src="docs/keto.png" height="140" alt="Keto"><br><b>Keto</b></td>
+  </tr>
+  <tr>
+    <td>A white cat with green eyes and a pink nose. Plays with a ball of yarn, and
+    sometimes turns his back on you if you wake him up.</td>
+    <td>A fluffy grey kitten with big blue-grey eyes. Chases butterflies, and
+    sleeps curled up in a ball.</td>
+  </tr>
+</table>
+
+One cat is on screen at a time. **Right-click the cat → Cat** to switch; your
+choice is remembered next time.
 
 ## Controls
 
@@ -20,12 +36,12 @@ Clicks anywhere else go straight through to your windows.
 
 ### ⬇️ [Download CatPet.exe](https://github.com/Eldax23/cat-pet/releases/latest/download/CatPet.exe)
 
-Nothing to install: download it and double-click it. Sokar will drop onto the bottom of your screen.
+Nothing to install: download it and double-click it. Your cat drops onto the bottom of your screen.
 
 > **"Windows protected your PC"?** The app isn't code-signed (that costs money),
 > so SmartScreen warns about it the first time. Click **More info → Run anyway**.
 
-**Start Sokar with Windows:** press <kbd>Win</kbd>+<kbd>R</kbd>, type `shell:startup`,
+**Start the cat with Windows:** press <kbd>Win</kbd>+<kbd>R</kbd>, type `shell:startup`,
 press Enter, and put `CatPet.exe` (or a shortcut to it) in the folder that opens.
 
 **Quit:** right-click the cat and choose **Quit**.
@@ -59,11 +75,11 @@ steps below.
    - Open **System Settings → Privacy & Security**, scroll down, and click
      **Open Anyway** next to the CatPet message. Then confirm with **Open**.
    - *Or*, in Terminal: `xattr -dr com.apple.quarantine /Applications/CatPet.app`
-4. Sokar drops onto the bottom of your screen, just above the Dock.
+4. Your cat drops onto the bottom of your screen, just above the Dock.
 
-There's no Dock icon. To **quit**, right-click (or Control-click) Sokar and choose **Quit**.
+There's no Dock icon. To **quit**, right-click (or Control-click) the cat and choose **Quit**.
 
-**Start Sokar at login:** System Settings → General → **Login Items** → click **+**
+**Start the cat at login:** System Settings → General → **Login Items** → click **+**
 under "Open at Login" and choose CatPet.
 
 <details>
