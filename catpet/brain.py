@@ -23,6 +23,9 @@ ANIMS = {
     "land":    ("jump", [4], 1, 0),
 }
 
+# looping motions that should play every frame the cat's sheet has (counts differ per cat)
+FULL_CYCLE = {"walk", "run", "play"}
+
 # which sprites face right natively (others are front-facing; mirroring is harmless)
 GRAVITY = 2600.0
 
@@ -47,7 +50,11 @@ class Pet:
     # ------------------------------------------------------------------ state
     def set_state(self, name, duration=None):
         self.state = name
-        self.anim, self.seq, self.fps, self.loop_from = ANIMS[name]
+        self.anim, seq, self.fps, self.loop_from = ANIMS[name]
+        n = len(self.frames[self.anim])
+        if name in FULL_CYCLE:
+            seq = list(range(n))           # use every frame this cat has
+        self.seq = [min(i, n - 1) for i in seq]
         self.si = 0
         self.ft = 0.0
         self.anim_done = False
